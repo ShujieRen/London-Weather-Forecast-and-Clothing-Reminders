@@ -1,0 +1,47 @@
+import requests
+
+def fetch_weather(start_hour, end_hour):
+    response = requests.get('https://api.open-meteo.com/v1/forecast', 
+                        params={
+                            'latitude': 51.5072,
+                            'longitude': -0.1276,
+                            'hourly': 'temperature_2m,precipitation_probability',
+                            'timezone': 'GMT',
+                            'start_hour': start_hour,
+                            'end_hour': end_hour                      
+                        })
+    response.raise_for_status()
+    return response.json()
+
+weather = fetch_weather(start_hour= '2026-11-28T18:00', end_hour = '2026-11-29T06:00')
+#print(weather)
+
+times = weather['hourly']['time']
+temperatures = weather['hourly']['temperature_2m']
+precipitation_probs = weather['hourly']['precipitation_probability']
+
+for time, temperature, precipitation_prob in zip(times, temperatures, precipitation_probs):
+    time = time[11:]
+    temperature = str(temperature) + '°C'
+    precipitation_prob = str(precipitation_prob) + '%'
+    print(time, temperature, precipitation_prob)
+    
+def get_advice(temperatures, precipitation_probs):
+    t_min = min(temperatures)
+    p_max = max(precipitation_probs)
+
+    if t_min < 5:
+        p1 = '气温低于5°C，记得穿厚衣服'
+    else:
+        p1 = '不太冷，薄外套就够了'
+    
+    if p_max > 50:
+        p2 = '可能要下雨，记得带伞'
+    else:
+        p2 = '不用带伞'
+    
+    return p1, p2
+
+p1, p2 = get_advice(temperatures, precipitation_probs)
+print(p1)
+print(p2)
