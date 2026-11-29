@@ -1,19 +1,25 @@
 import requests
+import datetime as dt
 
-def fetch_weather(start_hour, end_hour):
+def fetch_weather(hours, start_hour = dt.datetime.now()):
+    start_hour = dt.datetime.now()
+    end_hour = start_hour + dt.timedelta(hours = hours - 1)
+    start_hour = start_hour.strftime('%Y-%m-%dT%H:00')
+    end_hour = end_hour.strftime('%Y-%m-%dT%H:00')
+
     response = requests.get('https://api.open-meteo.com/v1/forecast', 
                         params={
                             'latitude': 51.5072,
                             'longitude': -0.1276,
                             'hourly': 'temperature_2m,precipitation_probability',
-                            'timezone': 'GMT',
+                            'timezone': 'Europe/London',
                             'start_hour': start_hour,
-                            'end_hour': end_hour                      
+                            'end_hour': end_hour,                 
                         })
     response.raise_for_status()
     return response.json()
 
-weather = fetch_weather(start_hour= '2026-11-28T18:00', end_hour = '2026-11-29T06:00')
+weather = fetch_weather(hours = 12)
 #print(weather)
 
 times = weather['hourly']['time']
