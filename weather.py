@@ -1,7 +1,8 @@
 import requests
 import datetime as dt
+import sys
 
-def fetch_weather(hours, start_hour = dt.datetime.now()):
+def fetch_weather(hours):
     start_hour = dt.datetime.now()
     end_hour = start_hour + dt.timedelta(hours = hours - 1)
     start_hour = start_hour.strftime('%Y-%m-%dT%H:00')
@@ -15,12 +16,18 @@ def fetch_weather(hours, start_hour = dt.datetime.now()):
                             'timezone': 'Europe/London',
                             'start_hour': start_hour,
                             'end_hour': end_hour,                 
-                        })
+                        },
+                        timeout = 10)
     response.raise_for_status()
     return response.json()
 
-weather = fetch_weather(hours = 12)
-#print(weather)
+try:
+    weather = fetch_weather(hours = 12)
+    #print(weather)
+except requests.exceptions.RequestException as e:
+    print('获取天气失败', e)
+    sys.exit(1)
+
 
 times = weather['hourly']['time']
 temperatures = weather['hourly']['temperature_2m']
