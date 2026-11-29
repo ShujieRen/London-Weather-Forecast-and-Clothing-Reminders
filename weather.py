@@ -1,6 +1,5 @@
 import requests
 import datetime as dt
-import sys
 
 def fetch_weather(hours):
     start_hour = dt.datetime.now()
@@ -21,24 +20,7 @@ def fetch_weather(hours):
     response.raise_for_status()
     return response.json()
 
-try:
-    weather = fetch_weather(hours = 12)
-    #print(weather)
-except requests.exceptions.RequestException as e:
-    print('获取天气失败', e)
-    sys.exit(1)
 
-
-times = weather['hourly']['time']
-temperatures = weather['hourly']['temperature_2m']
-precipitation_probs = weather['hourly']['precipitation_probability']
-
-for time, temperature, precipitation_prob in zip(times, temperatures, precipitation_probs):
-    time = time[11:]
-    temperature = str(temperature) + '°C'
-    precipitation_prob = str(precipitation_prob) + '%'
-    print(time, temperature, precipitation_prob)
-    
 def get_advice(temperatures, precipitation_probs):
     t_min = min(temperatures)
     p_max = max(precipitation_probs)
@@ -55,6 +37,27 @@ def get_advice(temperatures, precipitation_probs):
     
     return p1, p2
 
-p1, p2 = get_advice(temperatures, precipitation_probs)
-print(p1)
-print(p2)
+def main():
+    try:
+        weather = fetch_weather(hours = 12)
+        #print(weather)
+    except requests.exceptions.RequestException as e:
+        print('获取天气失败', e)
+        return
+
+    times = weather['hourly']['time']
+    temperatures = weather['hourly']['temperature_2m']
+    precipitation_probs = weather['hourly']['precipitation_probability']
+
+    for time, temperature, precipitation_prob in zip(times, temperatures, precipitation_probs):
+        time = time[11:]
+        temperature = str(temperature) + '°C'
+        precipitation_prob = str(precipitation_prob) + '%'
+        print(time, temperature, precipitation_prob)
+        
+    p1, p2 = get_advice(temperatures, precipitation_probs)
+    print(p1)
+    print(p2)
+
+if __name__ == '__main__':
+    main()
